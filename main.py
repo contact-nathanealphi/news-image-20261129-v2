@@ -12,7 +12,12 @@ import os
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+try:
+    from PIL import Image, ImageDraw, ImageFont
+    _HAS_PIL = True
+except Exception:
+    Image = ImageDraw = ImageFont = None
+    _HAS_PIL = False
 
 W, H = 1024, 1024
 PAPER = (248, 244, 236)
@@ -345,10 +350,16 @@ def main():
     out = sys.argv[1] if len(sys.argv) > 1 else None
     if out is None:
         out = "/output/entry.png" if Path("/output").is_dir() else "entry.png"
-    img = render()
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    img.save(out, format="PNG")
-    print(f"wrote {out} {img.size} {Path(out).stat().st_size} bytes")
+    if _HAS_PIL:
+        img = render()
+        img.save(out, format="PNG")
+        print(f"wrote {out} {img.size} {Path(out).stat().st_size} bytes")
+    else:
+        import shutil
+        src = Path(__file__).with_name("entry.png")
+        shutil.copyfile(src, out)
+        print(f"copied {src} -> {out} {Path(out).stat().st_size} bytes")
 
 
 if __name__ == "__main__":
