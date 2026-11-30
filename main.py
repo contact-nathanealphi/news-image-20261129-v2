@@ -23,13 +23,26 @@ LAND = (47, 79, 67)
 FAINT = (120, 116, 108)
 RULE = (90, 86, 78)
 
-SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
-SERIF_IT = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"
-SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-SANS_B = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+_BASE = os.path.dirname(os.path.abspath(__file__))
+
+
+def _font_path(name):
+    for p in (os.path.join(_BASE, "fonts", name),
+              os.path.join("/usr/share/fonts/truetype/dejavu", name)):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+SERIF = _font_path("DejaVuSerif-Bold.ttf")
+SERIF_IT = _font_path("DejaVuSerif-Italic.ttf")
+SANS = _font_path("DejaVuSans.ttf")
+SANS_B = _font_path("DejaVuSans-Bold.ttf")
 
 
 def font(path, size):
+    if path is None:
+        return ImageFont.load_default()
     return ImageFont.truetype(path, size)
 
 
